@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>內部點餐系統</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .section-title {
+      margin-top: 32px;
+      margin-bottom: 8px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .category-select {
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .category-select button {
+      padding: 6px 12px;
+      border: none;
+      background: #ddd;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .category-select button.active {
+      background: #1976d2;
+      color: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e0e0e0;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #fafafa;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    input[type="number"] {
+      width: 80px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flex {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 8px 0 12px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+
+    .flex label {
+      min-width: 90px;
+    }
+
+    .results {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    .results span.value {
+      font-weight: bold;
+      float: right;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: #1976d2;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      background: #757575;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #d32f2f;
+      color: #fff;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 16px;
+    }
+
+    tr.hidden {
+      display: none;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .orders-summary {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .app {
+        padding: 16px;
+      }
+
+      th, td {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>內部點餐系統</h1>
+
+    <!-- 分類按鈕 -->
+    <div class="category-select">
+      <button class="category-btn active" data-category="all">全部</button>
+      <button class="category-btn" data-category="coffee">☕ 咖啡</button>
+      <button class="category-btn" data-category="tea">🍵 茶</button>
+      <button class="category-btn" data-category="soft">🥤 無酒精飲料</button>
+      <button class="category-btn" data-category="alcohol">🍺 酒精飲料</button>
+      <button class="category-btn" data-category="sandwich">🥪 開放式三明治</button>
+      <button class="category-btn" data-category="burger">🍔 漢堡</button>
+      <button class="category-btn" data-category="guabao">🥟 刈包</button>
+      <button class="category-btn" data-category="main">🍽 主食</button>
+      <button class="category-btn" data-category="side">🥗 配菜</button>
+    </div>
+
+    <!-- 餐點列表 -->
+    <div class="section-title">本張點單 - 品項</div>
+    <table>
+      <thead>
+        <tr>
+          <th>品項</th>
+          <th>單價 (NT$)</th>
+          <th>數量</th>
+        </tr>
+      </thead>
+      <tbody id="productTable">
+        <!-- ☕ 咖啡 -->
+        <tr class="item coffee">
+          <td>美式咖啡</td>
+          <td>100</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="100" /></td>
+        </tr>
+        <tr class="item coffee">
+          <td>咖啡拿鐵</td>
+          <td>130</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="130" /></td>
+        </tr>
+        <tr class="item coffee">
+          <td>西西里咖啡</td>
+          <td>140</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="140" /></td>
+        </tr>
+
+        <!-- 🍵 茶 -->
+        <tr class="item tea">
+          <td>冷萃蜜香紅茶</td>
+          <td>110</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="110" /></td>
+        </tr>
+        <tr class="item tea">
+          <td>冷萃金萱烏龍</td>
+          <td>110</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="110" /></td>
+        </tr>
+        <tr class="item tea">
+          <td>香料奶茶</td>
+          <td>140</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="140" /></td>
+        </tr>
+        <tr class="item tea">
+          <td>桂月紅茶康普茶</td>
+          <td>200</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="200" /></td>
+        </tr>
+        <tr class="item tea">
+          <td>烏焙桑椹康普茶</td>
+          <td>200</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="200" /></td>
+        </tr>
+
+        <!-- 🥤 無酒精飲料 -->
+        <tr class="item soft">
+          <td>桃咖瀧瀧</td>
+          <td>150</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="150" /></td>
+        </tr>
+        <tr class="item soft">
+          <td>出來蕎</td>
+          <td>150</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="150" /></td>
+        </tr>
+
+        <!-- 🍺 酒精飲料 -->
+        <tr class="item alcohol">
+          <td>酉鬼精釀生啤</td>
+          <td>220</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="220" /></td>
+        </tr>
+        <tr class="item alcohol">
+          <td>你賴冬冬不錯嘛</td>
+          <td>250</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="250" /></td>
+        </tr>
+        <tr class="item alcohol">
+          <td>芭樂黛克瑞</td>
+          <td>110</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="110" /></td>
+        </tr>
+
+        <!-- 🥪 開放式三明治 -->
+        <tr class="item sandwich">
+          <td>檸檬鮮蝦乳酪開放式三明治</td>
+          <td>330</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="330" /></td>
+        </tr>
+        <tr class="item sandwich">
+          <td>酪梨燻鮭魚開放式三明治</td>
+          <td>320</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="320" /></td>
+        </tr>
+
+        <!-- 🍔 漢堡 -->
+        <tr class="item burger">
+          <td>燒肉起司和牛漢堡</td>
+          <td>320</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="320" /></td>
+        </tr>
+        <tr class="item burger">
+          <td>煙燻酸甜醬和牛漢堡</td>
+          <td>340</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="340" /></td>
+        </tr>
+        <tr class="item burger">
+          <td>剝皮辣椒雞腿堡</td>
+          <td>250</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="250" /></td>
+        </tr>
+        <tr class="item burger">
+          <td>虱目魚鳳梨堡</td>
+          <td>230</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="230" /></td>
+        </tr>
+
+        <!-- 🥟 刈包 -->
+        <tr class="item guabao">
+          <td>靈感菇刈包</td>
+          <td>200</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="200" /></td>
+        </tr>
+        <tr class="item guabao">
+          <td>馬告鹹豬肉刈包</td>
+          <td>240</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="240" /></td>
+        </tr>
+
+        <!-- 🍽 主食 -->
+        <tr class="item main">
+          <td>牛肝菌蕈菇燉飯</td>
+          <td>300</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="300" /></td>
+        </tr>
+        <tr class="item main">
+          <td>超蝦!有夠蝦!燉飯</td>
+          <td>320</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="320" /></td>
+        </tr>
+        <tr class="item main">
+          <td>松露時蔬義大利麵</td>
+          <td>280</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="280" /></td>
+        </tr>
+
+        <!-- 🥗 配菜 -->
+        <tr class="item side">
+          <td>炒蛋</td>
+          <td>40</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="40" /></td>
+        </tr>
+        <tr class="item side">
+          <td>沙拉</td>
+          <td>50</td>
+          <td><input type="number" class="qty-input" min="0" value="0" data-price="50" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 本張點單的基本資訊 -->
+    <div class="section-title">本張點單 - 基本資訊</div>
+
+    <div class="flex">
+      <label for="tableNo">桌號 / 單號：</label>
+      <input id="tableNo" type="text" placeholder="例如：A1、外帶03" />
+    </div>
+
+    <div class="flex">
+      <label for="orderNote">備註：</label>
+      <input id="orderNote" type="text" placeholder="例如：少冰、去糖、先出飲料" />
+    </div>
+
+    <!-- 折扣區塊 -->
+    <div class="flex">
+      <label for="discountAmount">折扣金額：</label>
+      <input id="discountAmount" type="number" min="0" value="0" />
+      <span class="small">輸入實際折抵金額，例如 50、100</span>
+    </div>
+
+    <!-- 本張點單金額 -->
+    <div class="results">
+      <div>本張總數量<span class="value" id="totalQty">0</span></div>
+      <div>小計<span class="value" id="subtotal">NT$0</span></div>
+      <div>折扣金額<span class="value" id="discountAmountDisplay">- NT$0</span></div>
+      <div>應付總價<span class="value" id="grandTotal">NT$0</span></div>
+    </div>
+
+    <div class="btn-group">
+      <button id="saveOrderBtn" class="btn">儲存這張點單</button>
+      <button id="resetOrderBtn" class="btn btn-secondary">清空本張點單</button>
+      <button id="calcBtn" class="btn btn-secondary">重新計算</button>
+    </div>
+
+    <!-- 今日所有點單 -->
+    <div class="section-title">今日點單列表</div>
+    <table>
+      <thead>
+        <tr>
+          <th>單號</th>
+          <th>時間</th>
+          <th>桌號</th>
+          <th>總數量</th>
+          <th>應付金額</th>
+          <th>明細</th>
+        </tr>
+      </thead>
+      <tbody id="ordersBody">
+        <!-- JS 動態產生 -->
+      </tbody>
+    </table>
+
+    <div class="orders-summary" id="ordersSummary">
+      目前尚無點單。
+    </div>
+
+    <div class="btn-group">
+      <button id="downloadCsvBtn" class="btn">下載今日報表 (CSV)</button>
+      <button id="clearOrdersBtn" class="btn btn-danger">清除所有點單</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "orderSystemOrdersV1";
+    let orders = [];
+
+    // 分類切換
+    const categoryButtons = document.querySelectorAll(".category-btn");
+    const items = document.querySelectorAll(".item");
+
+    categoryButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        categoryButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const cat = btn.dataset.category;
+
+        items.forEach(item => {
+          if (cat === "all") {
+            item.classList.remove("hidden");
+          } else {
+            item.classList.toggle("hidden", !item.classList.contains(cat));
+          }
+        });
+      });
+    });
+
+    function formatMoney(amount) {
+      return "NT$" + amount.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    // 把目前畫面上的一張點單讀出來
+    function getCurrentOrderData() {
+      const rows = document.querySelectorAll("#productTable tr.item");
+      const itemsData = [];
+      let subtotal = 0;
+      let totalQty = 0;
+
+      rows.forEach(row => {
+        const name = row.children[0].textContent.trim();
+        const input = row.querySelector(".qty-input");
+        const price = Number(input.dataset.price);
+        const qty = Number(input.value) || 0;
+
+        if (qty > 0) {
+          const lineTotal = price * qty;
+          itemsData.push({ name, price, qty, lineTotal });
+        }
+
+        subtotal += price * qty;
+        totalQty += qty;
+      });
+
+      const discountInput = Number(document.getElementById("discountAmount").value) || 0;
+      const discountAmount = Math.min(Math.max(discountInput, 0), subtotal);
+      const grandTotal = subtotal - discountAmount;
+
+      return { itemsData, subtotal, discountAmount, grandTotal, totalQty };
+    }
+
+    // 更新本張點單金額顯示
+    function calculate() {
+      const data = getCurrentOrderData();
+
+      document.getElementById("totalQty").textContent = data.totalQty;
+      document.getElementById("subtotal").textContent = formatMoney(data.subtotal);
+      document.getElementById("discountAmountDisplay").textContent = "- " + formatMoney(data.discountAmount);
+      document.getElementById("grandTotal").textContent = formatMoney(data.grandTotal);
+    }
+
+    // 清空本張點單
+    function resetCurrentOrder() {
+      document.querySelectorAll(".qty-input").forEach(input => {
+        input.value = 0;
+      });
+      document.getElementById("discountAmount").value = 0;
+      document.getElementById("tableNo").value = "";
+      document.getElementById("orderNote").value = "";
+      calculate();
+    }
+
+    // 儲存點單
+    function saveCurrentOrder() {
+      const { itemsData, subtotal, discountAmount, grandTotal, totalQty } = getCurrentOrderData();
+      const tableNo = document.getElementById("tableNo").value.trim();
+      const note = document.getElementById("orderNote").value.trim();
+
+      if (itemsData.length === 0) {
+        alert("請先輸入至少一個品項的數量，再儲存點單。");
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("zh-TW", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const order = {
+        id: orders.length + 1,
+        createdAt: timeStr,
+        tableNo,
+        note,
+        items: itemsData,
+        subtotal,
+        discountAmount,
+        grandTotal,
+        totalQty
+      };
+
+      orders.push(order);
+      saveOrders();
+      renderOrders();
+      resetCurrentOrder();
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch (e) {
+        console.error("儲存到 localStorage 發生錯誤", e);
+      }
+    }
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            orders = parsed;
+          }
+        }
+      } catch (e) {
+        console.error("讀取 localStorage 發生錯誤", e);
+      }
+    }
+
+    // 渲染今日點單列表 + 總結
+    function renderOrders() {
+      const tbody = document.getElementById("ordersBody");
+      const summaryEl = document.getElementById("ordersSummary");
+      tbody.innerHTML = "";
+
+      if (orders.length === 0) {
+        summaryEl.textContent = "目前尚無點單。";
+        return;
+      }
+
+      let totalQtyAll = 0;
+      let totalSubtotal = 0;
+      let totalDiscount = 0;
+      let totalGrand = 0;
+
+      orders.forEach(order => {
+        totalQtyAll += order.totalQty;
+        totalSubtotal += order.subtotal;
+        totalDiscount += order.discountAmount;
+        totalGrand += order.grandTotal;
+
+        const tr = document.createElement("tr");
+        const itemsText = order.items
+          .map(it => `${it.name} x${it.qty}`)
+          .join("、");
+
+        tr.innerHTML = `
+          <td>${order.id}</td>
+          <td>${order.createdAt}</td>
+          <td>${order.tableNo || "-"}</td>
+          <td>${order.totalQty}</td>
+          <td>${formatMoney(order.grandTotal)}</td>
+          <td><span class="small">${itemsText}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      summaryEl.innerHTML = `
+        今日共 <strong>${orders.length}</strong> 張點單，
+        總數量 <strong>${totalQtyAll}</strong>，
+        小計合計 <strong>${formatMoney(totalSubtotal)}</strong>，
+        折扣合計 <strong>${formatMoney(totalDiscount)}</strong>，
+        實收金額 <strong>${formatMoney(totalGrand)}</strong>。
+      `;
+    }
+
+    // 匯出 CSV
+    function downloadCsv() {
+      if (orders.length === 0) {
+        alert("目前沒有任何點單，無法匯出報表。");
+        return;
+      }
+
+      const lines = [];
+      lines.push("單號,時間,桌號,備註,總數量,小計,折扣金額,應付金額");
+
+      orders.forEach(o => {
+        const safeTable = (o.tableNo || "").replace(/"/g, '""');
+        const safeNote = (o.note || "").replace(/"/g, '""');
+        lines.push(
+          [
+            o.id,
+            `"${o.createdAt}"`,
+            `"${safeTable}"`,
+            `"${safeNote}"`,
+            o.totalQty,
+            o.subtotal,
+            o.discountAmount,
+            o.grandTotal
+          ].join(",")
+        );
+      });
+
+      const blob = new Blob([lines.join("\n")], {
+        type: "text/csv;charset=utf-8;"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `orders-${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllOrders() {
+      if (!confirm("確定要清除所有點單嗎？這個動作無法復原。")) return;
+      orders = [];
+      saveOrders();
+      renderOrders();
+    }
+
+    // 綁定事件
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    document.getElementById("resetOrderBtn").addEventListener("click", resetCurrentOrder);
+    document.getElementById("saveOrderBtn").addEventListener("click", saveCurrentOrder);
+    document.getElementById("downloadCsvBtn").addEventListener("click", downloadCsv);
+    document.getElementById("clearOrdersBtn").addEventListener("click", clearAllOrders);
+
+    document.querySelectorAll(".qty-input, #discountAmount").forEach(el => {
+      el.addEventListener("input", calculate);
+    });
+
+    // 初始化
+    loadOrders();
+    calculate();
+    renderOrders();
+  </script>
+</body>
+</html>
